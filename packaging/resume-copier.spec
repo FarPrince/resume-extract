@@ -1,6 +1,6 @@
 Name:           resume-copier
 Version:        2.1.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Spreadsheet-style click-to-copy resume fields for job applications
 License:        Proprietary
 BuildArch:      noarch
@@ -45,6 +45,8 @@ cp -a "%{packagingdir}/icons/hicolor/." "%{buildroot}/usr/share/icons/hicolor/"
 /usr/share/icons/hicolor/*/apps/resume-copier.*
 
 %changelog
+* Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.1.0-2
+- Tear down the QML engine before the controller on quit (fixes null-property errors at exit).
 * Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.1.0-1
 - Card grid layout, search/grid focus modes, system-style scrolling, new icon set, update CLI.
 * Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.0.0-1
