@@ -1,0 +1,9 @@
+# build output and the packaged RPM
+build/
+dist/
+__pycache__/
+*.pyc
+*.bak
+*.tmp
+# a separate repo that lives alongside this project
+ai-job-search/

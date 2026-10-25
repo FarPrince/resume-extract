@@ -1,0 +1,123 @@
+# Resume Copier
+
+A native desktop app (Qt Quick, Material 3 Expressive styling) that turns your
+resume and references sheet into a keyboard-driven spreadsheet. Move to a cell,
+press **Enter**, and its text is on the clipboard, ready to paste into a job
+application form. No web server, no browser.
+
+## Run
+
+```
+./run-dev.sh
+```
+
+Needs `python3-pyside6` (and `qt6-qtdeclarative`), both already common on Fedora.
+Data lives in `~/.local/share/resume-copier/data.json`. The first launch parses
+the default resume and `References.docx`; change the paths in Settings (`Ctrl+,`).
+
+## The sheet
+
+Each section is a block of cells in a grid that wraps to the window width (more columns
+when the window is wide, fewer when narrow), so it never scrolls sideways. Repeating
+sections (Education, Experience, References) get one titled block per entry; list sections
+(Personal Info, Additional, Application Questions) are a single block of fields. Every cell
+shows its label above its value.
+
+**Two focus modes.** The search bar is focused whenever the window is focused. Press
+**Enter** there to jump to the first cell and move focus into the grid (the ring gets bolder
+and the search bar's focus ring goes away). In the grid, **Enter copies** the cell, **Esc**
+returns to search, and typing any character starts a new search. Searching jumps to the
+first match, so `phone`, Enter, Enter copies your phone number.
+
+## Keyboard
+
+| Keys | Action |
+|---|---|
+| Arrow keys | Move one cell |
+| Ctrl + Arrow | Previous / next section |
+| Alt + Arrow | Row start/end (Left/Right), first/last row of the sheet (Up/Down) |
+| Enter | In search: jump to the first cell. In the grid: copy the cell |
+| Ctrl+C / Ctrl+Shift+C | Copy the cell / the whole row (tab-separated) |
+| Ctrl+F | Back to search with its text selected |
+| Esc | Grid: back to search. Search: clear it. Edit/dialog: cancel |
+| F2, double-click | Edit the cell (Enter saves, Tab saves and moves right) |
+| Delete | Clear the cell |
+| Ctrl+R | Reset the cell to the original resume value |
+| Ctrl+N | Add an entry (repeating sections) or a field (list sections) |
+| Ctrl+Shift+A | Add a field to the current entry |
+| Ctrl+Shift+N | Add a section |
+| Ctrl+Shift+Delete / Ctrl+Shift+Backspace | Delete the field / the entry |
+| Ctrl+Z, Ctrl+Y | Undo / redo (everything above is undoable) |
+| Tab, Shift+Tab | Next / previous cell |
+| PgUp, PgDn, Ctrl+Home, Ctrl+End | Ten rows / first cell / last cell |
+| F5 | Re-extract resume and references |
+| Ctrl+, | Settings |
+| F1, Ctrl+/ | Show shortcuts |
+| Ctrl+Q | Quit |
+
+While the search box has text, Left/Right move its caret instead of the grid.
+Scrolling follows the desktop's "scroll lines per notch" setting; touchpads scroll 1:1.
+Cells you edited show a small corner flag. Re-extracting never overwrites your edits or
+resurrects things you deleted, and never touches the other source's section.
+
+## Updating from a new resume (with Claude)
+
+Open Claude Code in this folder and hand it the new files, for example
+"here's my updated resume and references: <paths>". The project skill
+`.claude/skills/update-resume` tells Claude to run the CLI below, report what changed, and
+map any non-.docx information (a PDF, pasted text, a LinkedIn URL, salary expectations) onto
+the right fields. A running Resume Copier picks the change up immediately (Ctrl+Z undoes it).
+
+You can use the CLI directly too:
+
+```
+python3 src/cli.py status
+python3 src/cli.py update --resume NEW_RESUME.docx --references NEW_REFERENCES.docx
+python3 src/cli.py set --section "Personal Info" --label "LinkedIn URL" --value "https://..."
+python3 src/cli.py apply changes.json     # [{"section", "label", "value", "entry"?}, ...]
+python3 src/cli.py show                   # * marks fields you edited
+```
+
+`update` keeps your manual edits and deletions and writes `data.json.bak` first.
+
+## Taskbar icon
+
+On Wayland the taskbar icon comes from a `.desktop` entry, not the window. `./run-dev.sh`
+registers one for your user (`~/.local/share/applications` + icons) the first time; the RPM
+installs it system-wide. Icons are rendered from `packaging/resume-copier.svg` with
+`python3 packaging/render-icons.py`.
+
+## Build the RPM
+
+```
+./build-rpm.sh
+sudo dnf install ./dist/resume-copier-*.noarch.rpm
+```
+
+`build-rpm.sh` keeps all build output in `build/rpmbuild/` and works around
+rpmbuild breaking on paths with spaces.
+
+## Tests
+
+They run the real app on Qt's offscreen platform (nothing appears on screen)
+against a throwaway data file:
+
+```
+python3 -I tests/test_store.py
+python3 -I tests/test_keys.py
+python3 -I tests/test_flows.py
+python3 -I tests/test_cli.py
+```
+
+Set `RESUME_COPIER_THEME=dark` (or `light`) to force a theme; by default it
+follows the desktop color scheme.
+
+## Layout
+
+```
+src/        main.py (app), controller.py (Qt glue + keys), sheet.py (rows + navigation),
+            store.py / parser.py / taxonomy.py (data), cli.py (updater), qml/ (UI)
+packaging/  RPM spec, desktop entry, icons, launcher scripts
+.claude/    update-resume skill for Claude Code
+tests/      offscreen UI tests + headless data tests
+```

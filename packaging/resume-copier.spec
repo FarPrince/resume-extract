@@ -1,0 +1,53 @@
+Name:           resume-copier
+Version:        2.1.0
+Release:        1%{?dist}
+Summary:        Spreadsheet-style click-to-copy resume fields for job applications
+License:        Proprietary
+BuildArch:      noarch
+
+Requires:       python3
+Requires:       python3-pyside6
+Requires:       qt6-qtdeclarative
+
+%description
+Resume Copier parses a resume (and an optional references sheet) into a
+keyboard-driven spreadsheet in a native Material 3 Expressive window.
+Move with the arrow keys, press Enter to copy the highlighted cell, and
+search with Ctrl+F. Cells can be edited, added, or removed, and the resume
+can be re-extracted without losing manual edits.
+
+%prep
+# No source tarball: built with --define "srcdir ..." and "packagingdir ..."
+# pointing at the checked-out project tree.
+
+%install
+rm -rf "%{buildroot}"
+mkdir -p "%{buildroot}/usr/lib/resume-copier/qml"
+mkdir -p "%{buildroot}/usr/bin"
+mkdir -p "%{buildroot}/usr/share/applications"
+mkdir -p "%{buildroot}/usr/share/icons/hicolor"
+
+for f in main.py controller.py sheet.py store.py parser.py taxonomy.py cli.py; do
+    install -m 644 "%{srcdir}/$f" "%{buildroot}/usr/lib/resume-copier/$f"
+done
+for f in "%{srcdir}"/qml/*; do
+    install -m 644 "$f" "%{buildroot}/usr/lib/resume-copier/qml/$(basename "$f")"
+done
+
+install -m 755 "%{packagingdir}/resume-copier-launcher" "%{buildroot}/usr/bin/resume-copier"
+install -m 644 "%{packagingdir}/resume-copier.desktop" "%{buildroot}/usr/share/applications/resume-copier.desktop"
+cp -a "%{packagingdir}/icons/hicolor/." "%{buildroot}/usr/share/icons/hicolor/"
+
+%files
+/usr/lib/resume-copier
+/usr/bin/resume-copier
+/usr/share/applications/resume-copier.desktop
+/usr/share/icons/hicolor/*/apps/resume-copier.*
+
+%changelog
+* Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.1.0-1
+- Card grid layout, search/grid focus modes, system-style scrolling, new icon set, update CLI.
+* Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.0.0-1
+- Rewrite as a native Qt Quick app (Material 3 Expressive) with a keyboard-driven spreadsheet UI.
+* Tue Sep 01 2026 FarPrince <noreply@localhost> - 1.0.0-1
+- Initial packaging (GTK/WebKit).

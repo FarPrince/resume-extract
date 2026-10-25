@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Resume Copier
+Comment=Keyboard-driven spreadsheet of your resume fields for job applications
+Exec=resume-copier
+Icon=resume-copier
+Terminal=false
+Categories=Office;
+Keywords=resume;job;application;copy;
+StartupWMClass=resume-copier

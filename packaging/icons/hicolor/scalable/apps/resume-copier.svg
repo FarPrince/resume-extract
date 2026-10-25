@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5666D6"/>
+      <stop offset="1" stop-color="#3342A8"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="78" fill="url(#bg)"/>
+  <!-- 3x3 sheet of rounded cells -->
+  <g fill="#FFFFFF" fill-opacity="0.94">
+    <rect x="46"  y="46"  width="50" height="50" rx="14"/>
+    <rect x="103" y="46"  width="50" height="50" rx="14"/>
+    <rect x="160" y="46"  width="50" height="50" rx="14"/>
+    <rect x="46"  y="103" width="50" height="50" rx="14"/>
+    <rect x="160" y="103" width="50" height="50" rx="14"/>
+    <rect x="46"  y="160" width="50" height="50" rx="14"/>
+    <rect x="103" y="160" width="50" height="50" rx="14"/>
+    <rect x="160" y="160" width="50" height="50" rx="14"/>
+  </g>
+  <!-- the highlighted, copied cell -->
+  <rect x="99" y="99" width="58" height="58" rx="18" fill="#FFD7F5" stroke="#FFFFFF" stroke-width="6"/>
+  <path d="M116 129 l9 9 l17 -19" fill="none" stroke="#8E4585" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
