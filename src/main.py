@@ -14,9 +14,10 @@ os.environ.setdefault("QML_DISABLE_DISK_CACHE", "1")
 
 from PySide6.QtCore import QCoreApplication, QEvent, QUrl  # noqa: E402
 from PySide6.QtGui import QGuiApplication, QIcon  # noqa: E402
-from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
+from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterSingletonInstance  # noqa: E402
 
 from controller import Controller  # noqa: E402
+from palette import AccentScheme  # noqa: E402
 
 
 APP_ID = "io.github.farprince.ResumeCopier"   # desktop file, icon and Wayland app id share this name
@@ -53,6 +54,10 @@ def create_app(argv, data_path=None, resume_path=None, references_path=None):
     app.setDesktopFileName(APP_ID)   # Wayland app id -> APP_ID.desktop -> taskbar icon
 
     app.setWindowIcon(load_icon())
+
+    # Material colors come from the desktop accent (Theme.qml reads them as `Accent`).
+    app._accent = AccentScheme(app)
+    qmlRegisterSingletonInstance(AccentScheme, "ResumeCopier.Accent", 1, 0, "Accent", app._accent)
 
     controller = Controller(data_path, resume_path, references_path)
     engine = QQmlApplicationEngine()

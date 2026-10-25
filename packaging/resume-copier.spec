@@ -1,5 +1,5 @@
 Name:           resume-copier
-Version:        2.3.0
+Version:        2.4.0
 Release:        1%{?dist}
 Summary:        Spreadsheet-style click-to-copy resume fields for job applications
 License:        Proprietary
@@ -33,7 +33,7 @@ mkdir -p "%{buildroot}/usr/bin"
 mkdir -p "%{buildroot}/usr/share/applications"
 mkdir -p "%{buildroot}/usr/share/icons/hicolor"
 
-for f in main.py controller.py sheet.py store.py parser.py taxonomy.py cli.py; do
+for f in main.py controller.py palette.py sheet.py store.py parser.py taxonomy.py cli.py; do
     install -m 644 "%{srcdir}/$f" "%{buildroot}/usr/lib/resume-copier/$f"
 done
 for f in "%{srcdir}"/qml/*; do
@@ -53,6 +53,8 @@ install -D -m 644 "%{packagingdir}/icons/hicolor/scalable/apps/io.github.farprin
 /usr/share/icons/hicolor/scalable/apps/io.github.farprince.ResumeCopier.svg
 
 %changelog
+* Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.4.0-1
+- Material colors are generated from the KDE accent color and follow it live (accent-from-wallpaper included).
 * Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.3.0-1
 - Scroll with KDE's own wheel handler (Kirigami) so wheel and touchpad follow the desktop settings; drop the app's speed slider.
 - New app id io.github.farprince.ResumeCopier so the taskbar loads the accent-colored icon instead of a cached copy of the old one.

@@ -21,9 +21,12 @@ mode = sys.argv[2]
 from PySide6.QtCore import QUrl
 if mode == "raw":     # plain Qt bootstrap, no main.py: shows what the cache does by default
     from PySide6.QtGui import QGuiApplication
-    from PySide6.QtQml import QQmlApplicationEngine
+    from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterSingletonInstance
     from controller import Controller
+    from palette import AccentScheme
     app = QGuiApplication(["x"])
+    accent = AccentScheme(app)
+    qmlRegisterSingletonInstance(AccentScheme, "ResumeCopier.Accent", 1, 0, "Accent", accent)
     ctl = Controller(os.path.join(sys.argv[3], "data.json"))
     engine = QQmlApplicationEngine(); engine.rootContext().setContextProperty("ctl", ctl)
     engine.load(QUrl.fromLocalFile(os.path.join(sys.argv[1], "qml", "Main.qml")))

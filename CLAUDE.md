@@ -4,7 +4,7 @@ Native PySide6 / Qt Quick app (Material 3 Expressive) that turns a resume + refe
 keyboard-driven grid of copyable cells. Packaged as an RPM for Fedora.
 
 - Run from source: `./run-dev.sh` (also registers a per-user launcher entry and icons)
-- Tests (offscreen, nothing shown on screen): `python3 -I tests/test_store.py`, `tests/test_keys.py`, `tests/test_flows.py`, `tests/test_cli.py`
+- Tests (offscreen, nothing shown on screen): `python3 -I tests/test_store.py`, `tests/test_keys.py`, `tests/test_flows.py`, `tests/test_cli.py`, `tests/test_accent.py`, `tests/test_qml_cache.py`
 - Build RPM: `./build-rpm.sh` (output in `dist/`); the user installs it themselves
 - Updating data from new documents: use the `update-resume` skill / `src/cli.py`. Never hand-edit `data.json`.
 

@@ -126,7 +126,9 @@ python3 -I tests/test_cli.py
 ```
 
 Set `RESUME_COPIER_THEME=dark` (or `light`) to force a theme; by default it
-follows the desktop color scheme.
+follows the desktop color scheme. The Material colors are generated from the desktop accent
+color (`src/palette.py`, M3 tonal-spot recipe) and update live when the accent changes, e.g.
+with Plasma's accent-from-wallpaper.
 
 ## Layout
 
