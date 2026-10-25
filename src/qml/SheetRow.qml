@@ -136,7 +136,7 @@ Item {
                 required property var modelData
                 required property int index
 
-                readonly property bool isCursor: ctl.curRow === row.index && ctl.curCol === index
+                readonly property bool isCursor: !!ctl && ctl.curRow === row.index && ctl.curCol === index
                 readonly property bool isFirst: index === 0
                 readonly property bool isLast: index === row.cells.length - 1
                 property real editHeight: 0
@@ -144,7 +144,7 @@ Item {
                 Layout.preferredWidth: row.cellW
                 Layout.fillHeight: true
                 implicitHeight: Math.max(64, labelText.implicitHeight + valueText.implicitHeight + 28,
-                                         ctl.editing && isCursor ? editHeight : 0)
+                                         !!ctl && ctl.editing && isCursor ? editHeight : 0)
 
                 topLeftRadius: row.roundTop && isFirst ? Theme.cornerL : 0
                 topRightRadius: row.roundTop && isLast ? Theme.cornerL : 0
@@ -248,7 +248,7 @@ Item {
                 // inline editor
                 Loader {
                     anchors.fill: parent
-                    active: ctl.editing && cell.isCursor
+                    active: !!ctl && ctl.editing && cell.isCursor
                     z: 20
                     sourceComponent: Rectangle {
                         radius: Theme.cornerM

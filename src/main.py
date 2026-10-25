@@ -7,7 +7,7 @@ import sys
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, APP_DIR)
 
-from PySide6.QtCore import QUrl  # noqa: E402
+from PySide6.QtCore import QCoreApplication, QEvent, QUrl  # noqa: E402
 from PySide6.QtGui import QGuiApplication, QIcon  # noqa: E402
 from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
 
@@ -29,6 +29,16 @@ def load_icon():
     return icon
 
 
+def _teardown(engine):
+    """Destroy the QML window and engine while the controller is still alive, so no
+    binding ever evaluates `ctl` after the controller is gone (otherwise exit logs a
+    flood of "Cannot read property ... of null")."""
+    for obj in engine.rootObjects():
+        obj.deleteLater()
+    engine.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
 def create_app(argv, data_path=None, resume_path=None, references_path=None):
     argv = list(argv)
     theme = os.environ.get("RESUME_COPIER_THEME", "")
@@ -47,6 +57,7 @@ def create_app(argv, data_path=None, resume_path=None, references_path=None):
     engine.load(QUrl.fromLocalFile(os.path.join(APP_DIR, "qml", "Main.qml")))
     if not engine.rootObjects():
         raise SystemExit("Failed to load the QML interface")
+    app.aboutToQuit.connect(lambda: _teardown(engine))
     return app, engine, controller
 
 
