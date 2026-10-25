@@ -27,13 +27,16 @@ if ! cmp -s "$TMP" "$APPS/resume-copier.desktop" 2>/dev/null; then
     cp "$TMP" "$APPS/resume-copier.desktop"; changed=1
 fi
 
-for src in "$DIR"/packaging/icons/hicolor/*/apps/resume-copier.*; do
-    size="$(basename "$(dirname "$(dirname "$src")")")"
-    dest="$DATA/icons/hicolor/$size/apps/$(basename "$src")"
-    if ! cmp -s "$src" "$dest" 2>/dev/null; then
-        mkdir -p "$(dirname "$dest")"; cp "$src" "$dest"; changed=1
-    fi
+# Only the scalable SVG is installed: a sized PNG would win over it and stop the
+# icon following the desktop accent color. Remove PNGs older versions put there.
+for old in "$DATA"/icons/hicolor/*/apps/resume-copier.png; do
+    [ -e "$old" ] && rm -f "$old" && changed=1
 done
+src="$DIR/packaging/icons/hicolor/scalable/apps/resume-copier.svg"
+dest="$DATA/icons/hicolor/scalable/apps/resume-copier.svg"
+if ! cmp -s "$src" "$dest" 2>/dev/null; then
+    mkdir -p "$(dirname "$dest")"; cp "$src" "$dest"; changed=1
+fi
 
 if [ "$changed" = 1 ]; then
     command -v kbuildsycoca6 >/dev/null 2>&1 && kbuildsycoca6 >/dev/null 2>&1 || true

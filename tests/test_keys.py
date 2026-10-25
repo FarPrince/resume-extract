@@ -141,10 +141,7 @@ sh.set_cursor(sh.section_starts()[2], 0); ctl._cursor_updated()
 T.key(win, K.Key_C, CT | SH)
 check("Ctrl+Shift+C copies the row, tab-separated", clip().count("\t") >= 3, clip()[:50])
 
-# --- wheel scrolling: system "scroll lines" per notch, no horizontal scroll
-list_item = win.findChild(object, "x") if False else None
-T.key(win, K.Key_Up, AL); T.pump(200)
-view = [c for c in win.contentItem().childItems()]
+# --- wheel scrolling: desktop "scroll lines" x the user's speed factor; touchpad coasts
 def find_list(item):
     if item.metaObject().className().startswith("QQuickListView"):
         return item
@@ -153,18 +150,52 @@ def find_list(item):
         if r:
             return r
 lv = find_list(win.contentItem())
+T.key(win, K.Key_Up, AL); T.pump(200)
+speed = ctl.scrollSpeed
+lines = QGuiApplication.styleHints().wheelScrollLines()
 y0 = lv.property("contentY")
 ev = QWheelEvent(QPointF(600, 400), QPointF(600, 400), QPoint(0, 0), QPoint(0, -120),
                  Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False)
 QCoreApplication.sendEvent(win, ev); T.pump(400)
 y1 = lv.property("contentY")
-lines = QGuiApplication.styleHints().wheelScrollLines()
-check("one wheel notch scrolls down by scrollLines*20px", abs((y1 - y0) - lines * 20) < 2, f"{y0}->{y1}, lines={lines}")
-ev = QWheelEvent(QPointF(600, 400), QPointF(600, 400), QPoint(0, 30), QPoint(0, 0),
-                 Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False)
-QCoreApplication.sendEvent(win, ev); T.pump(100)
-check("touchpad pixel deltas scroll 1:1", abs(lv.property("contentY") - (y1 - 30)) < 2 or lv.property("contentY") == 0, str(lv.property("contentY")))
+check("a wheel notch scrolls scrollLines*20*speed px", abs((y1 - y0) - lines * 20 * speed) < 2, f"{y0}->{y1}, lines={lines}, speed={speed}")
+check("default notch is at least ~100px (not sluggish)", (y1 - y0) >= 100, str(y1 - y0))
+
+ctl.setScrollSpeed(4.0); T.pump(50)
+y2 = lv.property("contentY")
+QCoreApplication.sendEvent(win, QWheelEvent(QPointF(600, 400), QPointF(600, 400), QPoint(0, 0), QPoint(0, -120),
+                 Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False)); T.pump(400)
+check("the speed setting scales scrolling", abs((lv.property("contentY") - y2) - lines * 20 * 4.0) < 2, str(lv.property("contentY") - y2))
+ctl.setScrollSpeed(2.0)
+
+# touchpad: swipe, then lift (start from the top so there is room to coast)
+lv.setProperty("contentY", 0.0); T.pump(100)
+y3 = lv.property("contentY")
+for _ in range(12):
+    QCoreApplication.sendEvent(win, QWheelEvent(QPointF(600, 400), QPointF(600, 400), QPoint(0, -30), QPoint(0, 0),
+        Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.ScrollUpdate, False))
+    T.pump(12)
+y_lift = lv.property("contentY")
+check("touchpad scrolls with the fingers (delta x speed)", y_lift - y3 >= 12 * 30 * 2 * 0.9, f"{y3}->{y_lift}")
+T.pump(900)
+y_end = lv.property("contentY")
+check("touchpad swipe coasts after lift-off", y_end > y_lift + 40, f"{y_lift}->{y_end}")
+prev, settled = None, False
+for _ in range(25):                       # coasting ends on its own within a few seconds
+    T.pump(200)
+    cur = lv.property("contentY")
+    if cur == prev:
+        settled = True
+        break
+    prev = cur
+check("coasting comes to rest", settled)
 check("content never scrolls sideways", lv.property("contentX") == 0 and lv.property("contentWidth") <= lv.property("width") + 1)
+
+# the speed setting persists
+ctl.setScrollSpeed(3.5)
+from PySide6.QtCore import QSettings
+saved = QSettings(os.path.join(os.path.dirname(ctl.dataPath), "settings.ini"), QSettings.Format.IniFormat)
+check("scroll speed is saved", float(saved.value("scrollSpeed")) == 3.5)
 
 print()
 print("FAILURES:", fails if fails else "none")

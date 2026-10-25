@@ -2,10 +2,12 @@
 undo, clipboard, focus modes) lives here or in sheet.py/store.py; QML only draws."""
 import copy
 import os
+import shutil
+import sys
 
 from PySide6.QtCore import (
-    QAbstractListModel, QFileSystemWatcher, QModelIndex, QObject, Property, Qt, QTimer,
-    Signal, Slot,
+    QAbstractListModel, QFileSystemWatcher, QModelIndex, QObject, Property, QSettings, Qt,
+    QTimer, Signal, Slot,
 )
 from PySide6.QtGui import QGuiApplication
 
@@ -76,6 +78,7 @@ class Controller(QObject):
     focusRequested = Signal(bool)        # focus the widget for the current mode; arg: select all text
     typeIntoSearch = Signal(str)         # printable key pressed in grid mode: append to the search box
     scrollToCursor = Signal()
+    scrollSpeedChanged = Signal()
 
     def __init__(self, data_path=None, resume_path=None, references_path=None, parent=None):
         super().__init__(parent)
@@ -96,6 +99,12 @@ class Controller(QObject):
         self._undo = []
         self._redo = []
         self._saved_sig = None
+        self._settings = QSettings(os.path.join(os.path.dirname(self._data_path), "settings.ini"),
+                                   QSettings.Format.IniFormat)
+        try:
+            self._scroll_speed = max(0.5, min(5.0, float(self._settings.value("scrollSpeed", 2.0))))
+        except (TypeError, ValueError):
+            self._scroll_speed = 2.0
         self._load(resume_path or DEFAULT_RESUME_PATH, references_path or DEFAULT_REFERENCES_PATH)
         self._rebuild(first=True)
 
@@ -340,6 +349,44 @@ class Controller(QObject):
     def _get_warnings(self):
         return self._warnings
     warnings = Property(str, _get_warnings, notify=settingsChanged)
+
+    def _get_scroll_speed(self):
+        return self._scroll_speed
+    scrollSpeed = Property(float, _get_scroll_speed, notify=scrollSpeedChanged)
+
+    @Slot(float)
+    def setScrollSpeed(self, v):
+        v = max(0.5, min(5.0, round(float(v), 1)))
+        if v != self._scroll_speed:
+            self._scroll_speed = v
+            self._settings.setValue("scrollSpeed", v)
+            self._settings.sync()
+            self.scrollSpeedChanged.emit()
+
+    def _cli_command(self):
+        exe = shutil.which("resume-copier-update")
+        return exe or f'python3 "{os.path.join(os.path.dirname(os.path.abspath(__file__)), "cli.py")}"'
+
+    def _get_update_prompt(self):
+        cli = self._cli_command()
+        return (
+            "Update my Resume Copier data from my new documents. "
+            "My updated resume is at <PATH TO NEW RESUME> and my updated references are at "
+            "<PATH TO NEW REFERENCES> (replace these; skip whichever didn't change).\n\n"
+            "Use the update-resume skill if you have it. Otherwise run "
+            f"`{cli} update --resume <resume> --references <references>` "
+            f"(data file: {self._data_path}). It keeps my manual edits and deletions. "
+            "Then show me what was added, removed and changed, and flag anything surprising. "
+            "If I also gave you details that aren't in a .docx (LinkedIn URL, salary, address...), "
+            f"set them with `{cli} set --section <section> --label <label> --value <value>`. "
+            "Never edit the data file by hand and never modify my source documents."
+        )
+    updatePrompt = Property(str, _get_update_prompt, constant=True)
+
+    @Slot()
+    def copyUpdatePrompt(self):
+        QGuiApplication.clipboard().setText(self._get_update_prompt())
+        self._show_toast("Copied the update prompt. Paste it into Claude Code")
 
     def _get_data_path(self):
         return self._data_path

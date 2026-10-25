@@ -41,9 +41,16 @@ Item {
             spacing: 16
 
             // ------------------------------------------------ settings
-            ColumnLayout {
+            Flickable {
                 visible: ctl.dialog === "settings"
                 Layout.fillWidth: true
+                Layout.preferredHeight: visible ? Math.min(settingsCol.implicitHeight, overlay.height - 110) : 0
+                contentHeight: settingsCol.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+            ColumnLayout {
+                id: settingsCol
+                width: parent.width
                 spacing: 14
                 Text { text: "Settings"; font.pixelSize: Theme.displaySmall; font.weight: Theme.weightEmphasized; color: Theme.fgSurface }
 
@@ -87,6 +94,71 @@ Item {
                     }
                 }
 
+                // ---- scroll speed
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 14
+                    Text { text: "Scroll speed"; Layout.preferredWidth: 110; font.pixelSize: Theme.labelLarge; font.weight: Theme.weightEmphasized; color: Theme.fgSurfaceVariant }
+                    Item {
+                        id: slider
+                        Layout.fillWidth: true
+                        height: 36
+                        readonly property real minV: 0.5
+                        readonly property real maxV: 5.0
+                        readonly property real frac: (ctl.scrollSpeed - minV) / (maxV - minV)
+                        function setFrom(x) {
+                            var f = Math.max(0, Math.min(1, x / width))
+                            ctl.setScrollSpeed(minV + f * (maxV - minV))
+                        }
+                        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 8; radius: 4; color: Theme.surfaceContainerHighest }
+                        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: slider.frac * parent.width; height: 8; radius: 4; color: Theme.primary }
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: slider.frac * (parent.width - width)
+                            width: sliderMouse.pressed ? 4 : 6; height: 36; radius: 3
+                            color: Theme.primary
+                        }
+                        MouseArea {
+                            id: sliderMouse
+                            anchors.fill: parent
+                            onPressed: (m) => slider.setFrom(m.x)
+                            onPositionChanged: (m) => { if (pressed) slider.setFrom(m.x) }
+                        }
+                    }
+                    Text { text: ctl.scrollSpeed.toFixed(1) + "\u00d7"; Layout.preferredWidth: 44; horizontalAlignment: Text.AlignRight; font.pixelSize: Theme.bodyMedium; color: Theme.fgSurface }
+                }
+
+                // ---- updating from new documents
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: updateCol.implicitHeight + 28
+                    radius: Theme.cornerL
+                    color: Theme.secondaryContainer
+                    ColumnLayout {
+                        id: updateCol
+                        anchors.fill: parent
+                        anchors.margins: 16
+                        spacing: 8
+                        Text { text: "Updating from a new resume"; font.pixelSize: Theme.titleMedium; font.weight: Theme.weightEmphasized; color: Theme.fgSecondaryContainer }
+                        Text {
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            font.pixelSize: Theme.bodyMedium
+                            color: Theme.fgSecondaryContainer
+                            text: "Same file edited? Press Re-extract above (or F5).\n" +
+                                  "New file, or other details (LinkedIn, salary, a PDF)? Copy the prompt below, open Claude Code " +
+                                  "(in the Resume Copier folder, or anywhere once the update-resume skill is installed), paste it, and " +
+                                  "fill in the file paths. Claude updates your entries, tells you what changed, and this window " +
+                                  "refreshes by itself. Ctrl+Z undoes it. Your own edits are always kept."
+                        }
+                        RowLayout {
+                            spacing: 8
+                            Pill { label: "Copy update prompt"; filled: true; onClicked: ctl.copyUpdatePrompt() }
+                            Text { text: "Skill: github.com/FarPrince/resume-extract"; font.pixelSize: Theme.labelSmall; color: Theme.fgSecondaryContainer; opacity: 0.8 }
+                        }
+                    }
+                }
+
                 Text {
                     Layout.fillWidth: true
                     visible: ctl.warnings !== ""
@@ -107,6 +179,7 @@ Item {
                     Item { Layout.fillWidth: true }
                     Pill { label: "Close"; filled: true; onClicked: ctl.closeDialog() }
                 }
+            }
             }
 
             // ------------------------------------------------ shortcuts

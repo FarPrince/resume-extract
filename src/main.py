@@ -15,18 +15,13 @@ from controller import Controller  # noqa: E402
 
 
 def load_icon():
-    """App icon: the installed theme icon, else the bundled hicolor tree (source checkout)."""
+    """App icon: the installed theme icon (KDE recolors it with the accent color),
+    else the bundled SVG when running from a source checkout."""
     icon = QIcon.fromTheme("resume-copier")
     if not icon.isNull():
         return icon
-    icon = QIcon()
-    root = os.path.join(APP_DIR, "..", "packaging", "icons", "hicolor")
-    if os.path.isdir(root):
-        for size in sorted(os.listdir(root)):
-            png = os.path.join(root, size, "apps", "resume-copier.png")
-            if os.path.exists(png):
-                icon.addFile(png)
-    return icon
+    svg = os.path.join(APP_DIR, "..", "packaging", "icons", "hicolor", "scalable", "apps", "resume-copier.svg")
+    return QIcon(svg) if os.path.exists(svg) else QIcon()
 
 
 def _teardown(engine):

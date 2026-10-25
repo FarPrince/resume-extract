@@ -6,7 +6,12 @@ description: Update Resume Copier's fields from a new or revised resume (.docx),
 # Update Resume Copier from new documents
 
 Resume Copier keeps its data in `~/.local/share/resume-copier/data.json`. Never edit that file by
-hand. Use the CLI `src/cli.py` in this repo (stdlib only, no GUI needed). A running Resume Copier
+hand. Use the CLI (stdlib only, no GUI needed). Pick the command that exists:
+
+- installed from the RPM: `resume-copier-update`
+- from a checkout of this repo: `python3 src/cli.py`
+
+Below, `CLI` means whichever of those you use. A running Resume Copier
 window live-reloads the change and shows a toast, and the user can press Ctrl+Z in the app to undo.
 
 The CLI preserves everything the user edited, added or deleted in the app when re-extracting.
@@ -14,14 +19,14 @@ Source documents (the resume and references .docx) are read-only: never modify, 
 
 ## 1. Look at the current state
 ```
-python3 src/cli.py status
-python3 src/cli.py show            # add --section "Education" to narrow; * marks user edits
+CLI status
+CLI show            # add --section "Education" to narrow; * marks user edits
 ```
 
 ## 2. New or revised .docx files
 Get the file paths from the user (ask if they only described them). Then:
 ```
-python3 src/cli.py update --resume "/path/new-resume.docx" --references "/path/new-references.docx"
+CLI update --resume "/path/new-resume.docx" --references "/path/new-references.docx"
 ```
 Either flag may be omitted. The command prints what was added (+), removed (-) and changed (~).
 Summarize that diff for the user in plain language and flag anything surprising (for example a
@@ -33,15 +38,15 @@ Read the source yourself, then map each value onto an existing field label using
 Prefer existing labels (for example "LinkedIn URL", "Desired Salary", "Work Authorization",
 "Address Line 1"). For one value:
 ```
-python3 src/cli.py set --section "Personal Info" --label "LinkedIn URL" --value "https://..."
-python3 src/cli.py set --section "Professional Experiences" --entry "Policy Intern" --label "Dates" --value "Jan 2025 – Aug 2026"
+CLI set --section "Personal Info" --label "LinkedIn URL" --value "https://..."
+CLI set --section "Professional Experiences" --entry "Policy Intern" --label "Dates" --value "Jan 2025 – Aug 2026"
 ```
 For several, write a JSON list to a temp file and apply it in one go:
 ```
 [{"section": "Application Questions", "label": "Desired Salary", "value": "$85,000"},
  {"section": "Personal Info", "label": "City", "value": "Brooklyn"}]
 ```
-`python3 src/cli.py apply /tmp/changes.json`. Use `--create-section` (or `"createSection": true`) only
+`CLI apply /tmp/changes.json`. Use `--create-section` (or `"createSection": true`) only
 when a genuinely new section is wanted. Repeating sections (Education, Experience, References)
 need `--entry` with part of the entry title.
 

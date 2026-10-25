@@ -56,19 +56,28 @@ first match, so `phone`, Enter, Enter copies your phone number.
 | Ctrl+Q | Quit |
 
 While the search box has text, Left/Right move its caret instead of the grid.
-Scrolling follows the desktop's "scroll lines per notch" setting; touchpads scroll 1:1.
+Scrolling follows the desktop's "scroll lines per notch" setting times a Scroll speed slider in Settings (default 2.0×); touchpad swipes coast after you lift your fingers.
 Cells you edited show a small corner flag. Re-extracting never overwrites your edits or
 resurrects things you deleted, and never touches the other source's section.
 
 ## Updating from a new resume (with Claude)
 
-Open Claude Code in this folder and hand it the new files, for example
-"here's my updated resume and references: <paths>". The project skill
-`.claude/skills/update-resume` tells Claude to run the CLI below, report what changed, and
-map any non-.docx information (a PDF, pasted text, a LinkedIn URL, salary expectations) onto
-the right fields. A running Resume Copier picks the change up immediately (Ctrl+Z undoes it).
+**In the app:** open Settings (`Ctrl+,`). If the same file was edited, press **Re-extract** (or F5).
+For a new file, or details that aren't in a .docx (a PDF, LinkedIn URL, salary...), press
+**Copy update prompt**, paste it into Claude Code, and fill in the paths. Claude updates your
+entries and tells you what changed; the open window refreshes by itself and Ctrl+Z undoes it.
 
-You can use the CLI directly too:
+**The skill:** `.claude/skills/update-resume` (in this repo,
+https://github.com/FarPrince/resume-extract/tree/main/.claude/skills/update-resume) teaches Claude
+Code to run the updater, report the diff, and map non-.docx information onto the right fields.
+It is picked up automatically when Claude Code runs in this folder. To use it from any folder:
+
+```
+mkdir -p ~/.claude/skills
+cp -r .claude/skills/update-resume ~/.claude/skills/
+```
+
+**The CLI** (what the skill runs; `resume-copier-update` when installed from the RPM):
 
 ```
 python3 src/cli.py status
@@ -84,8 +93,10 @@ python3 src/cli.py show                   # * marks fields you edited
 
 On Wayland the taskbar icon comes from a `.desktop` entry, not the window. `./run-dev.sh`
 registers one for your user (`~/.local/share/applications` + icons) the first time; the RPM
-installs it system-wide. Icons are rendered from `packaging/resume-copier.svg` with
-`python3 packaging/render-icons.py`.
+installs it system-wide. The icon is a single scalable SVG (`packaging/resume-copier.svg`)
+whose highlighted parts are marked `ColorScheme-Highlight`, the same mechanism Dolphin's icon
+uses, so Plasma recolors it with your accent color. Only the SVG is installed on purpose: a
+sized PNG would win over it and freeze the color.
 
 ## Build the RPM
 
