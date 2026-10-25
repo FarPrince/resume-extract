@@ -97,6 +97,8 @@ Item {
         topLeftRadius: Theme.cornerL
         topRightRadius: Theme.cornerL
         color: Theme.secondaryContainer
+        border.width: 1
+        border.color: Theme.outlineVariant
         Text {
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
@@ -153,9 +155,23 @@ Item {
 
                 color: modelData.match ? Theme.tertiaryContainer : Theme.surfaceContainerLow
 
-                // grid lines
-                Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.outlineVariant }
-                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.outlineVariant; visible: !row.roundBottom }
+                // overlays inside a rounded corner keep a matching curve
+                function innerRadius(r) { return r > 0 ? r - 1 : Theme.cornerM }
+
+                // outline: follows this cell's rounded corners. It reaches 1px into the
+                // left and upper neighbors so shared edges stay a single line.
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.leftMargin: cell.isFirst ? 0 : -1
+                    anchors.topMargin: row.roundTop ? 0 : -1
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Theme.outlineVariant
+                    topLeftRadius: cell.topLeftRadius
+                    topRightRadius: cell.topRightRadius
+                    bottomLeftRadius: cell.bottomLeftRadius
+                    bottomRightRadius: cell.bottomRightRadius
+                }
 
                 Column {
                     anchors.fill: parent
@@ -202,7 +218,10 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 1
-                    radius: Theme.cornerM
+                    topLeftRadius: cell.innerRadius(cell.topLeftRadius)
+                    topRightRadius: cell.innerRadius(cell.topRightRadius)
+                    bottomLeftRadius: cell.innerRadius(cell.bottomLeftRadius)
+                    bottomRightRadius: cell.innerRadius(cell.bottomRightRadius)
                     color: Qt.alpha(Theme.primary, ctl.mode === "grid" ? 0.10 : 0.05)
                     border.width: ctl.mode === "grid" ? 3 : 2
                     border.color: Qt.alpha(Theme.primary, ctl.mode === "grid" ? 1 : 0.55)
@@ -218,7 +237,10 @@ Item {
                     id: flash
                     anchors.fill: parent
                     anchors.margins: 1
-                    radius: Theme.cornerM
+                    topLeftRadius: cell.innerRadius(cell.topLeftRadius)
+                    topRightRadius: cell.innerRadius(cell.topRightRadius)
+                    bottomLeftRadius: cell.innerRadius(cell.bottomLeftRadius)
+                    bottomRightRadius: cell.innerRadius(cell.bottomRightRadius)
                     color: Theme.tertiary
                     opacity: 0
                     SequentialAnimation {
@@ -251,7 +273,10 @@ Item {
                     active: !!ctl && ctl.editing && cell.isCursor
                     z: 20
                     sourceComponent: Rectangle {
-                        radius: Theme.cornerM
+                        topLeftRadius: cell.innerRadius(cell.topLeftRadius)
+                        topRightRadius: cell.innerRadius(cell.topRightRadius)
+                        bottomLeftRadius: cell.innerRadius(cell.bottomLeftRadius)
+                        bottomRightRadius: cell.innerRadius(cell.bottomRightRadius)
                         color: Theme.surfaceContainerLowest
                         border.width: 3
                         border.color: Theme.primary

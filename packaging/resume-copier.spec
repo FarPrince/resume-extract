@@ -1,5 +1,5 @@
 Name:           resume-copier
-Version:        2.4.0
+Version:        2.4.1
 Release:        1%{?dist}
 Summary:        Spreadsheet-style click-to-copy resume fields for job applications
 License:        Proprietary
@@ -53,6 +53,8 @@ install -D -m 644 "%{packagingdir}/icons/hicolor/scalable/apps/io.github.farprin
 /usr/share/icons/hicolor/scalable/apps/io.github.farprince.ResumeCopier.svg
 
 %changelog
+* Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.4.1-1
+- Cell outlines follow the rounded corners of each card instead of running straight past them.
 * Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.4.0-1
 - Material colors are generated from the KDE accent color and follow it live (accent-from-wallpaper included).
 * Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.3.0-1
