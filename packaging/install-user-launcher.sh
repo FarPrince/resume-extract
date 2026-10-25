@@ -6,6 +6,7 @@ set -e
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 APPS="$DATA/applications"
+ID=io.github.farprince.ResumeCopier
 changed=0
 
 mkdir -p "$APPS"
@@ -17,23 +18,24 @@ Type=Application
 Name=Resume Copier
 Comment=Keyboard-driven spreadsheet of your resume fields for job applications
 Exec="$DIR/run-dev.sh"
-Icon=resume-copier
+Icon=$ID
 Terminal=false
 Categories=Office;
 Keywords=resume;job;application;copy;
-StartupWMClass=resume-copier
+StartupWMClass=$ID
 DESKTOP
-if ! cmp -s "$TMP" "$APPS/resume-copier.desktop" 2>/dev/null; then
-    cp "$TMP" "$APPS/resume-copier.desktop"; changed=1
+if ! cmp -s "$TMP" "$APPS/$ID.desktop" 2>/dev/null; then
+    cp "$TMP" "$APPS/$ID.desktop"; changed=1
 fi
 
 # Only the scalable SVG is installed: a sized PNG would win over it and stop the
-# icon following the desktop accent color. Remove PNGs older versions put there.
-for old in "$DATA"/icons/hicolor/*/apps/resume-copier.png; do
+# icon following the desktop accent color. Remove what older versions (named
+# resume-copier) put here.
+for old in "$APPS/resume-copier.desktop" "$DATA"/icons/hicolor/*/apps/resume-copier.png "$DATA"/icons/hicolor/*/apps/resume-copier.svg; do
     [ -e "$old" ] && rm -f "$old" && changed=1
 done
-src="$DIR/packaging/icons/hicolor/scalable/apps/resume-copier.svg"
-dest="$DATA/icons/hicolor/scalable/apps/resume-copier.svg"
+src="$DIR/packaging/icons/hicolor/scalable/apps/$ID.svg"
+dest="$DATA/icons/hicolor/scalable/apps/$ID.svg"
 if ! cmp -s "$src" "$dest" 2>/dev/null; then
     mkdir -p "$(dirname "$dest")"; cp "$src" "$dest"; changed=1
 fi

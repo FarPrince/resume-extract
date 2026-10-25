@@ -6,7 +6,7 @@ import shutil
 import sys
 
 from PySide6.QtCore import (
-    QAbstractListModel, QFileSystemWatcher, QModelIndex, QObject, Property, QSettings, Qt,
+    QAbstractListModel, QFileSystemWatcher, QModelIndex, QObject, Property, Qt,
     QTimer, Signal, Slot,
 )
 from PySide6.QtGui import QGuiApplication
@@ -78,7 +78,6 @@ class Controller(QObject):
     focusRequested = Signal(bool)        # focus the widget for the current mode; arg: select all text
     typeIntoSearch = Signal(str)         # printable key pressed in grid mode: append to the search box
     scrollToCursor = Signal()
-    scrollSpeedChanged = Signal()
 
     def __init__(self, data_path=None, resume_path=None, references_path=None, parent=None):
         super().__init__(parent)
@@ -99,12 +98,6 @@ class Controller(QObject):
         self._undo = []
         self._redo = []
         self._saved_sig = None
-        self._settings = QSettings(os.path.join(os.path.dirname(self._data_path), "settings.ini"),
-                                   QSettings.Format.IniFormat)
-        try:
-            self._scroll_speed = max(0.5, min(5.0, float(self._settings.value("scrollSpeed", 2.0))))
-        except (TypeError, ValueError):
-            self._scroll_speed = 2.0
         self._load(resume_path or DEFAULT_RESUME_PATH, references_path or DEFAULT_REFERENCES_PATH)
         self._rebuild(first=True)
 
@@ -349,19 +342,6 @@ class Controller(QObject):
     def _get_warnings(self):
         return self._warnings
     warnings = Property(str, _get_warnings, notify=settingsChanged)
-
-    def _get_scroll_speed(self):
-        return self._scroll_speed
-    scrollSpeed = Property(float, _get_scroll_speed, notify=scrollSpeedChanged)
-
-    @Slot(float)
-    def setScrollSpeed(self, v):
-        v = max(0.5, min(5.0, round(float(v), 1)))
-        if v != self._scroll_speed:
-            self._scroll_speed = v
-            self._settings.setValue("scrollSpeed", v)
-            self._settings.sync()
-            self.scrollSpeedChanged.emit()
 
     def _cli_command(self):
         exe = shutil.which("resume-copier-update")

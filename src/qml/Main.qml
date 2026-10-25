@@ -3,6 +3,7 @@ import QtQuick.Window
 import QtQuick.Layouts
 import QtQuick.Controls.Basic as Basic
 import QtQuick.Shapes
+import org.kde.kirigami as Kirigami
 import "."
 
 Window {
@@ -31,7 +32,6 @@ Window {
 
     function ensureVisible() {
         if (ctl.curRow < 0) return
-        wheel.stopAnimation()
         var reveal = ctl.revealIndex()
         if (reveal < ctl.curRow) list.positionViewAtIndex(reveal, ListView.Contain)
         list.positionViewAtIndex(ctl.curRow, ListView.Contain)
@@ -185,61 +185,9 @@ Window {
                 function onModelReset() { Qt.callLater(function () { list.contentY = list.savedY; win.ensureVisible() }) }
             }
 
-            // Wheel scrolling: notch size follows the desktop's "scroll lines" setting times the
-            // user's speed factor (Settings). Touchpads scroll with the finger and coast after
-            // lift-off; wheel notches get a short ease.
-            WheelHandler {
-                id: wheel
-                target: null
-                orientation: Qt.Vertical
-                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                property real velocity: 0          // px/s of content motion, from recent touchpad events
-                property real lastTime: 0
-                property bool touching: false
-                function stopAnimation() { scrollAnim.stop(); flingAnim.stop() }
-                function clampY(y) {
-                    return Math.max(list.originY, Math.min(list.originY + list.contentHeight - list.height, y))
-                }
-                onWheel: (e) => {
-                    var speed = ctl.scrollSpeed
-                    if (e.pixelDelta.y !== 0) {
-                        stopAnimation()
-                        var dy = e.pixelDelta.y * speed
-                        list.contentY = clampY(list.contentY - dy)
-                        var now = Date.now()
-                        var gap = lastTime > 0 ? now - lastTime : 1000
-                        var inst = -dy / Math.max(0.004, gap / 1000)
-                        velocity = gap < 100 ? velocity * 0.5 + inst * 0.5 : 0
-                        lastTime = now
-                        touching = true
-                        endTimer.restart()
-                    } else if (e.angleDelta.y !== 0) {
-                        var lines = Qt.styleHints.wheelScrollLines > 0 ? Qt.styleHints.wheelScrollLines : 3
-                        var base = scrollAnim.running ? scrollAnim.to : list.contentY
-                        stopAnimation()
-                        scrollAnim.from = list.contentY
-                        scrollAnim.to = clampY(base - e.angleDelta.y / 120 * lines * 20 * speed)
-                        scrollAnim.start()
-                    }
-                }
-                // No wheel event for a moment after a touchpad swipe means the fingers lifted: coast.
-                function finishTouch() {
-                    if (!touching) return
-                    touching = false
-                    var v = Math.max(-6000, Math.min(6000, velocity))
-                    velocity = 0
-                    if (Math.abs(v) < 120) return
-                    var decel = 2200                          // px/s^2
-                    var duration = Math.abs(v) / decel
-                    flingAnim.from = list.contentY
-                    flingAnim.to = clampY(list.contentY + v * duration / 2)
-                    flingAnim.duration = Math.max(60, duration * 1000)
-                    flingAnim.start()
-                }
-            }
-            Timer { id: endTimer; interval: 70; onTriggered: wheel.finishTouch() }
-            NumberAnimation { id: scrollAnim; target: list; property: "contentY"; duration: 120; easing.type: Easing.OutCubic }
-            NumberAnimation { id: flingAnim; target: list; property: "contentY"; easing.type: Easing.OutQuad }
+            // Scrolling uses KDE's own wheel handler (the one System Settings and Discover use):
+            // notch size, touchpad deltas and smooth scrolling follow the desktop settings.
+            Kirigami.WheelHandler { target: list; filterMouseEvents: true }
 
             Basic.ScrollBar.vertical: Basic.ScrollBar {
                 policy: Basic.ScrollBar.AsNeeded

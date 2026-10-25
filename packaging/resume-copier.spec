@@ -1,6 +1,6 @@
 Name:           resume-copier
-Version:        2.2.0
-Release:        2%{?dist}
+Version:        2.3.0
+Release:        1%{?dist}
 Summary:        Spreadsheet-style click-to-copy resume fields for job applications
 License:        Proprietary
 BuildArch:      noarch
@@ -13,6 +13,7 @@ BuildArch:      noarch
 Requires:       python3
 Requires:       python3-pyside6
 Requires:       qt6-qtdeclarative
+Requires:       kf6-kirigami
 
 %description
 Resume Copier parses a resume (and an optional references sheet) into a
@@ -41,17 +42,20 @@ done
 
 install -m 755 "%{packagingdir}/resume-copier-launcher" "%{buildroot}/usr/bin/resume-copier"
 install -m 755 "%{packagingdir}/resume-copier-update" "%{buildroot}/usr/bin/resume-copier-update"
-install -m 644 "%{packagingdir}/resume-copier.desktop" "%{buildroot}/usr/share/applications/resume-copier.desktop"
-install -D -m 644 "%{packagingdir}/icons/hicolor/scalable/apps/resume-copier.svg" "%{buildroot}/usr/share/icons/hicolor/scalable/apps/resume-copier.svg"
+install -m 644 "%{packagingdir}/io.github.farprince.ResumeCopier.desktop" "%{buildroot}/usr/share/applications/io.github.farprince.ResumeCopier.desktop"
+install -D -m 644 "%{packagingdir}/icons/hicolor/scalable/apps/io.github.farprince.ResumeCopier.svg" "%{buildroot}/usr/share/icons/hicolor/scalable/apps/io.github.farprince.ResumeCopier.svg"
 
 %files
 /usr/lib/resume-copier
 /usr/bin/resume-copier
 /usr/bin/resume-copier-update
-/usr/share/applications/resume-copier.desktop
-/usr/share/icons/hicolor/scalable/apps/resume-copier.svg
+/usr/share/applications/io.github.farprince.ResumeCopier.desktop
+/usr/share/icons/hicolor/scalable/apps/io.github.farprince.ResumeCopier.svg
 
 %changelog
+* Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.3.0-1
+- Scroll with KDE's own wheel handler (Kirigami) so wheel and touchpad follow the desktop settings; drop the app's speed slider.
+- New app id io.github.farprince.ResumeCopier so the taskbar loads the accent-colored icon instead of a cached copy of the old one.
 * Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.2.0-2
 - Fix upgrades showing the previous release's UI: disable the QML disk cache and stop clamping file mtimes.
 * Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.2.0-1

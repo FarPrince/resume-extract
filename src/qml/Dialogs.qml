@@ -2,6 +2,7 @@ import QtQuick
 import "."
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import org.kde.kirigami as Kirigami
 
 // Modal overlay hosting the settings, shortcuts and prompt dialogs.
 Item {
@@ -42,12 +43,14 @@ Item {
 
             // ------------------------------------------------ settings
             Flickable {
+                id: settingsFlick
                 visible: ctl.dialog === "settings"
                 Layout.fillWidth: true
                 Layout.preferredHeight: visible ? Math.min(settingsCol.implicitHeight, overlay.height - 110) : 0
                 contentHeight: settingsCol.implicitHeight
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
+                Kirigami.WheelHandler { target: settingsFlick; filterMouseEvents: true }
             ColumnLayout {
                 id: settingsCol
                 width: parent.width
@@ -92,40 +95,6 @@ Item {
                             Pill { label: "Re-extract"; filled: true; onClicked: ctl.reextract(pathRow.modelData.source, pathInput.text) }
                         }
                     }
-                }
-
-                // ---- scroll speed
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 14
-                    Text { text: "Scroll speed"; Layout.preferredWidth: 110; font.pixelSize: Theme.labelLarge; font.weight: Theme.weightEmphasized; color: Theme.fgSurfaceVariant }
-                    Item {
-                        id: slider
-                        Layout.fillWidth: true
-                        height: 36
-                        readonly property real minV: 0.5
-                        readonly property real maxV: 5.0
-                        readonly property real frac: (ctl.scrollSpeed - minV) / (maxV - minV)
-                        function setFrom(x) {
-                            var f = Math.max(0, Math.min(1, x / width))
-                            ctl.setScrollSpeed(minV + f * (maxV - minV))
-                        }
-                        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 8; radius: 4; color: Theme.surfaceContainerHighest }
-                        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: slider.frac * parent.width; height: 8; radius: 4; color: Theme.primary }
-                        Rectangle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: slider.frac * (parent.width - width)
-                            width: sliderMouse.pressed ? 4 : 6; height: 36; radius: 3
-                            color: Theme.primary
-                        }
-                        MouseArea {
-                            id: sliderMouse
-                            anchors.fill: parent
-                            onPressed: (m) => slider.setFrom(m.x)
-                            onPositionChanged: (m) => { if (pressed) slider.setFrom(m.x) }
-                        }
-                    }
-                    Text { text: ctl.scrollSpeed.toFixed(1) + "\u00d7"; Layout.preferredWidth: 44; horizontalAlignment: Text.AlignRight; font.pixelSize: Theme.bodyMedium; color: Theme.fgSurface }
                 }
 
                 // ---- updating from new documents
@@ -190,11 +159,13 @@ Item {
                 Text { text: "Keyboard shortcuts"; font.pixelSize: Theme.displaySmall; font.weight: Theme.weightEmphasized; color: Theme.fgSurface }
 
                 Flickable {
+                    id: shortcutFlick
                     Layout.fillWidth: true
                     Layout.preferredHeight: Math.min(shortcutGrid.implicitHeight, overlay.height - 230)
                     contentHeight: shortcutGrid.implicitHeight
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
+                    Kirigami.WheelHandler { target: shortcutFlick; filterMouseEvents: true }
                     GridLayout {
                         id: shortcutGrid
                         width: parent.width

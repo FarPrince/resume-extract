@@ -19,13 +19,16 @@ from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
 from controller import Controller  # noqa: E402
 
 
+APP_ID = "io.github.farprince.ResumeCopier"   # desktop file, icon and Wayland app id share this name
+
+
 def load_icon():
     """App icon: the installed theme icon (KDE recolors it with the accent color),
     else the bundled SVG when running from a source checkout."""
-    icon = QIcon.fromTheme("resume-copier")
+    icon = QIcon.fromTheme(APP_ID)
     if not icon.isNull():
         return icon
-    svg = os.path.join(APP_DIR, "..", "packaging", "icons", "hicolor", "scalable", "apps", "resume-copier.svg")
+    svg = os.path.join(APP_DIR, "..", "packaging", "icons", "hicolor", "scalable", "apps", APP_ID + ".svg")
     return QIcon(svg) if os.path.exists(svg) else QIcon()
 
 
@@ -47,7 +50,7 @@ def create_app(argv, data_path=None, resume_path=None, references_path=None):
     app = QGuiApplication(argv)
     app.setApplicationName("resume-copier")
     app.setApplicationDisplayName("Resume Copier")
-    app.setDesktopFileName("resume-copier")   # matches resume-copier.desktop (Wayland app id)
+    app.setDesktopFileName(APP_ID)   # Wayland app id -> APP_ID.desktop -> taskbar icon
 
     app.setWindowIcon(load_icon())
 

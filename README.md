@@ -56,7 +56,9 @@ first match, so `phone`, Enter, Enter copies your phone number.
 | Ctrl+Q | Quit |
 
 While the search box has text, Left/Right move its caret instead of the grid.
-Scrolling follows the desktop's "scroll lines per notch" setting times a Scroll speed slider in Settings (default 2.0×); touchpad swipes coast after you lift your fingers.
+Scrolling uses KDE's own wheel handler (Kirigami, as in System Settings and Discover), so
+wheel and touchpad speed come from System Settings (Mouse / Touchpad → Scrolling speed, and
+"lines per scroll" under General Behavior), not an app setting.
 Cells you edited show a small corner flag. Re-extracting never overwrites your edits or
 resurrects things you deleted, and never touches the other source's section.
 
@@ -93,10 +95,13 @@ python3 src/cli.py show                   # * marks fields you edited
 
 On Wayland the taskbar icon comes from a `.desktop` entry, not the window. `./run-dev.sh`
 registers one for your user (`~/.local/share/applications` + icons) the first time; the RPM
-installs it system-wide. The icon is a single scalable SVG (`packaging/resume-copier.svg`)
+installs it system-wide. Window, desktop entry and icon share the app id
+`io.github.farprince.ResumeCopier`. The icon is a single scalable SVG
+(`packaging/icons/hicolor/scalable/apps/io.github.farprince.ResumeCopier.svg`)
 whose highlighted parts are marked `ColorScheme-Highlight`, the same mechanism Dolphin's icon
 uses, so Plasma recolors it with your accent color. Only the SVG is installed on purpose: a
-sized PNG would win over it and freeze the color.
+sized PNG would win over it and freeze the color. Plasma caches icons by name for as long as
+it runs, so a redesigned icon needs a new name (or a re-login) to show up.
 
 ## Build the RPM
 
