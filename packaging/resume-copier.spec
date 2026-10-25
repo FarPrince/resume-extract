@@ -1,9 +1,14 @@
 Name:           resume-copier
 Version:        2.2.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Spreadsheet-style click-to-copy resume fields for job applications
 License:        Proprietary
 BuildArch:      noarch
+
+# Keep real file mtimes. Clamping them to SOURCE_DATE_EPOCH gave every release the same
+# timestamps, so Qt's QML cache kept serving the previous release's compiled UI.
+%global clamp_mtime_to_source_date_epoch 0
+%global source_date_epoch_from_changelog 0
 
 Requires:       python3
 Requires:       python3-pyside6
@@ -47,6 +52,8 @@ install -D -m 644 "%{packagingdir}/icons/hicolor/scalable/apps/resume-copier.svg
 /usr/share/icons/hicolor/scalable/apps/resume-copier.svg
 
 %changelog
+* Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.2.0-2
+- Fix upgrades showing the previous release's UI: disable the QML disk cache and stop clamping file mtimes.
 * Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.2.0-1
 - Resume-page icon that follows the KDE accent color; faster scrolling with touchpad momentum and a speed setting.
 - In-app instructions for updating from new documents with Claude; resume-copier-update command.

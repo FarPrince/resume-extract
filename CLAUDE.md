@@ -13,3 +13,4 @@ Conventions
 - Run GUI checks headless via `tests/harness.py`; don't open windows on the user's screen.
 - QML color tokens are named `fg*`, not `on*` (an `on<Name>` property that matches another property silently resolves to black).
 - rpmbuild breaks on paths with spaces; `build-rpm.sh` works around it.
+- Qt's compiled-QML cache is keyed by path + mtime; RPM-packaged files can share one timestamp across releases, which made upgrades run the old UI. `main.py` disables the cache and the spec doesn't clamp mtimes; `tests/test_qml_cache.py` guards it. When verifying an installed copy, remember stale caches can hide changes.

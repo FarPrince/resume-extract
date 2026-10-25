@@ -7,6 +7,11 @@ import sys
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, APP_DIR)
 
+# Never trust Qt's compiled-QML cache: it is keyed by file path + mtime, and packaged
+# files can carry identical timestamps across releases, which made upgrades keep
+# running the previous release's QML. The UI is tiny, so compiling at startup is free.
+os.environ.setdefault("QML_DISABLE_DISK_CACHE", "1")
+
 from PySide6.QtCore import QCoreApplication, QEvent, QUrl  # noqa: E402
 from PySide6.QtGui import QGuiApplication, QIcon  # noqa: E402
 from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
