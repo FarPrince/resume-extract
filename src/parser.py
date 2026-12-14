@@ -139,7 +139,8 @@ def extract_paragraphs(docx_path):
 
 
 def is_section_header(para):
-    if not para.bold:
+    # A bold bullet such as "GPA: 4.0" is all capitals too, but never a header.
+    if not para.bold or para.bullet:
         return False
     if len(para.columns) > 1:
         return False
@@ -232,7 +233,10 @@ SECTION_ALIASES = {
     "PROFESSIONAL EXPERIENCE": "professional-experiences",
     "EXTRACURRICULAR EXPERIENCES": "extracurricular-experiences",
     "EXTRACURRICULAR EXPERIENCE": "extracurricular-experiences",
+    "EXTRACURRICULAR ACTIVITIES": "extracurricular-experiences",
     "ADDITIONAL": "additional",
+    "SKILLS & INTERESTS": "additional",
+    "SKILLS AND INTERESTS": "additional",
 }
 
 
@@ -358,6 +362,24 @@ def parse_education_section(paras, used_ids, warnings):
     return entries
 
 
+_MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
+DATE_RANGE_RE = re.compile(rf"\b{_MONTH} \d{{4}}\s*[–—-]\s*(?:Present|{_MONTH} \d{{4}})")
+
+
+def _is_title_line(para):
+    return not para.bold and not para.bullet and bool(para.text.strip())
+
+
+def _split_title_dates(text, columns):
+    """A title line is "title<tab>dates", but a title long enough to wrap leaves
+    the dates in the middle of it, sometimes with only spaces around them."""
+    m = DATE_RANGE_RE.search(text)
+    if not m:
+        return (columns[0] if columns else text), (columns[1] if len(columns) > 1 else "")
+    before, after = text[:m.start()].strip(), text[m.end():].strip()
+    return " ".join(f"{before} {after}".split()), m.group(0)
+
+
 def _build_experience_entries(paras, group_slug, used_ids):
     """Parser for Professional/Extracurricular sections (and unknown
     sections as a generic fallback). Handles dual-title entries: one org
@@ -377,16 +399,22 @@ def _build_experience_entries(paras, group_slug, used_ids):
             target["fields"].append(make_field(key, f"Bullet {n + 1}", text, order=order))
             target["_bullet_count"] += 1
 
-    for p in paras:
+    i = 0
+    while i < len(paras):
+        p = paras[i]
+        i += 1
         if p.bold and not p.bullet:
             org_name = p.columns[0] if p.columns else p.text
             org_location = p.columns[1] if len(p.columns) > 1 else ""
             pending_titles = []
             continue
 
-        if not p.bullet and p.text.strip():
-            title = p.columns[0] if p.columns else p.text
-            dates = p.columns[1] if len(p.columns) > 1 else ""
+        if _is_title_line(p):
+            title, dates = _split_title_dates(p.text, p.columns)
+            # A quoted project title can run onto a second paragraph.
+            while title.count("“") > title.count("”") and i < len(paras) and _is_title_line(paras[i]):
+                title = f"{title} {paras[i].text.strip()}"
+                i += 1
             entry_id = unique_slug(f"{group_slug}__{slugify(org_name)}__{slugify(title)}", used_ids)
             fields = [
                 make_field(f"{entry_id}__organization", "Organization", org_name, order=0),
@@ -411,7 +439,7 @@ def _build_experience_entries(paras, group_slug, used_ids):
     return entries
 
 
-def parse_additional_section(paras, used_ids, warnings):
+def parse_additional_section(paras, used_ids, warnings, title="Additional"):
     fields = []
     order = 0
     entry_id = "additional__general"
@@ -432,7 +460,7 @@ def parse_additional_section(paras, used_ids, warnings):
             fields.append(make_field(item_key, f"{label} {n}", item, order=order))
             order += 1
 
-    return [make_entry(entry_id, "Additional", fields)] if fields else []
+    return [make_entry(entry_id, title, fields)] if fields else []
 
 
 def parse_resume(docx_path):
@@ -478,15 +506,16 @@ def parse_resume(docx_path):
             else:
                 warnings.append(f"No entries found under '{section_title}'.")
         elif section_slug == "additional":
-            entries = parse_additional_section(section_paras, used_ids, warnings)
+            label = section_title.title()
+            entries = parse_additional_section(section_paras, used_ids, warnings, label)
             if entries:
                 groups.append(
-                    make_group("additional", "Additional", "resume", False, None, entries)
+                    make_group("additional", label, "resume", False, None, entries)
                 )
         elif section_slug in ("professional-experiences", "extracurricular-experiences"):
             entries = _build_experience_entries(section_paras, section_slug, used_ids)
             if entries:
-                label = "Professional Experiences" if section_slug == "professional-experiences" else "Extracurricular Experiences"
+                label = "Professional Experiences" if section_slug == "professional-experiences" else section_title.title()
                 groups.append(
                     make_group(section_slug, label, "resume", True, "organization", entries)
                 )

@@ -1,5 +1,5 @@
 Name:           resume-copier
-Version:        2.4.1
+Version:        2.5.0
 Release:        1%{?dist}
 Summary:        Spreadsheet-style click-to-copy resume fields for job applications
 License:        Proprietary
@@ -53,6 +53,10 @@ install -D -m 644 "%{packagingdir}/icons/hicolor/scalable/apps/io.github.farprin
 /usr/share/icons/hicolor/scalable/apps/io.github.farprince.ResumeCopier.svg
 
 %changelog
+* Mon Dec 14 2026 FarPrince <noreply@localhost> - 2.5.0-1
+- Read the new resume layout: bold bullets such as "GPA: 4.0" are no longer taken as sections, "Skills & Interests" and "Extracurricular Activities" are recognised, and wrapped project titles are kept whole with their dates.
+- Look for the documents in Applications/Docs, falling back to the old location, including for existing data.
+- Keep data.json and its backup readable by the owner only; cap the size read from a .docx; reject a malformed data.json.
 * Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.4.1-1
 - Cell outlines follow the rounded corners of each card instead of running straight past them.
 * Sun Oct 25 2026 FarPrince <noreply@localhost> - 2.4.0-1

@@ -1,7 +1,12 @@
 """Regression: an upgrade must not keep running the previous release's QML.
 
 Packaged files can share one timestamp across releases; Qt's compiled-QML cache is keyed
-by path + mtime, so it served stale UI. This reproduces that and checks main.py avoids it."""
+by path + mtime, so it served stale UI. This reproduces that and checks main.py avoids it.
+
+Whether plain Qt serves the stale copy depends on the Qt version (6.12 recompiles when the
+content changes), so that part is only reported. What must always hold is that the app's
+entry point shows the new UI and neither reads nor writes the compiled-QML cache."""
+import glob
 import os
 import shutil
 import subprocess
@@ -79,7 +84,19 @@ check("previous release shows its own UI (and primes the cache)", run("raw", app
 # "upgrade": new file content, identical mtime, same path
 open(dialogs, "w").write(new_text)
 stamp(app_dir)
-check("without the fix Qt serves the stale cached UI (bug reproduced)", run("raw", app_dir, tmp) == "MISSING")
-check("the app's entry point shows the upgraded UI despite the stale cache", run("app", app_dir, tmp) == "FOUND")
+stale = run("raw", app_dir, tmp)
+check("plain Qt still loads the upgraded file", stale in ("MISSING", "FOUND"))
+print("NOTE this Qt " + ("serves the stale cached UI" if stale == "MISSING" else "recompiled despite the same mtime"))
+check("the app's entry point shows the upgraded UI despite the old cache", run("app", app_dir, tmp) == "FOUND")
+
+
+def compiled():
+    return glob.glob(os.path.join(tmp, "cache", "**", "*.qmlc"), recursive=True)
+
+
+check("plain Qt writes a QML cache here (so the next check means something)", compiled())
+shutil.rmtree(os.path.join(tmp, "cache"))
+run("app", app_dir, tmp)
+check("the app's entry point writes no QML cache", not compiled())
 
 print("\nFAILURES:", fails if fails else "none")

@@ -14,10 +14,8 @@ from PySide6.QtGui import QGuiApplication
 import sheet as H
 import store as S
 
-DEFAULT_RESUME_PATH = os.environ.get(
-    "RESUME_COPIER_RESUME", "/path/to/Applications/Resume.docx")
-DEFAULT_REFERENCES_PATH = os.environ.get(
-    "RESUME_COPIER_REFERENCES", "/path/to/Applications/References.docx")
+DEFAULT_RESUME_PATH = S.default_document("RESUME_COPIER_RESUME", "Resume.docx")
+DEFAULT_REFERENCES_PATH = S.default_document("RESUME_COPIER_REFERENCES", "References.docx")
 
 SCHEMA_VERSION = 2
 UNDO_LIMIT = 100
@@ -124,6 +122,11 @@ class Controller(QObject):
 
     def _load(self, resume_path, references_path):
         data = S.load(self._data_path)
+        if data is not None:
+            # Follow documents that moved since they were last read; saved with the next change.
+            for key, default in (("resumePath", resume_path), ("referencesPath", references_path)):
+                if not os.path.isfile(data.get(key) or "") and os.path.isfile(default):
+                    data[key] = default
         if data is None:
             data, warnings = S.build_initial_data(resume_path, references_path)
             data["schemaVersion"] = SCHEMA_VERSION

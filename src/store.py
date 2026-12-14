@@ -19,6 +19,17 @@ def default_data_path():
     return os.path.join(default_data_dir(), "data.json")
 
 
+DOCUMENTS_DIR = os.path.expanduser("~/Documents/Applications")
+
+
+def default_document(env, name, base=DOCUMENTS_DIR):
+    """$env if set, else the file in Docs/, else in its old place one level up."""
+    if os.environ.get(env):
+        return os.environ[env]
+    current, old = os.path.join(base, "Docs", name), os.path.join(base, name)
+    return old if not os.path.isfile(current) and os.path.isfile(old) else current
+
+
 def new_document(resume_path, references_path):
     return {
         "resumePath": resume_path,

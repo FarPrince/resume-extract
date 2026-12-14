@@ -20,7 +20,7 @@ the default resume and `References.docx`; change the paths in Settings (`Ctrl+,`
 Each section is a block of cells in a grid that wraps to the window width (more columns
 when the window is wide, fewer when narrow), so it never scrolls sideways. Repeating
 sections (Education, Experience, References) get one titled block per entry; list sections
-(Personal Info, Additional, Application Questions) are a single block of fields. Every cell
+(Personal Info, Skills & Interests, Application Questions) are a single block of fields. Every cell
 shows its label above its value.
 
 **Two focus modes.** The search bar is focused whenever the window is focused. Press
