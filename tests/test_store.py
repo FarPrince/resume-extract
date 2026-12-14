@@ -1,14 +1,20 @@
 """Headless tests for the parser and the re-extract merge (no Qt)."""
 import copy
+import json
 import os
+import stat
 import sys
+import tempfile
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "src"))
+import cli as C
 import parser as P
+import realdocs
 import store as S
 
-RESUME = "/path/to/Applications/Resume.docx"
-REFS = "/path/to/Applications/References.docx"
+RESUME, REFS = realdocs.RESUME, realdocs.REFS
 
 
 def check(label, cond):
@@ -16,6 +22,32 @@ def check(label, cond):
     if not cond:
         raise SystemExit(1)
 
+
+def mode(path):
+    return stat.S_IMODE(os.stat(path).st_mode)
+
+
+# --- data files are private (no real documents needed)
+os.umask(0o022)
+with tempfile.TemporaryDirectory() as tmp:
+    path = os.path.join(tmp, "new", "data.json")
+    S.save(path, S.new_document("", ""))
+    check("data.json is written 0600", mode(path) == 0o600)
+    check("a new data folder is 0700", mode(os.path.dirname(path)) == 0o700)
+    os.chmod(path, 0o644)
+    S.load(path)
+    check("loading tightens an old world-readable file", mode(path) == 0o600)
+    os.chmod(path, 0o644)
+    C.save_with_backup(path, S.new_document("", ""))
+    check("the backup is 0600", mode(path + ".bak") == 0o600 and mode(path) == 0o600)
+    check("no temp files left behind", sorted(os.listdir(os.path.dirname(path))) == ["data.json", "data.json.bak"])
+    with open(path, encoding="utf-8") as f:
+        check("a saved document passes the shape check", S.is_valid_document(json.load(f)))
+
+for bad in ([], {}, {"groups": {}}, {"groups": [1]}, {"groups": [{"id": "a", "label": "A", "entries": [{}]}]}):
+    check(f"malformed document rejected: {bad}", not S.is_valid_document(bad))
+
+realdocs.require()
 
 data, _ = S.build_initial_data(RESUME, REFS)
 order = [g["id"] for g in data["groups"]]

@@ -2,6 +2,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harness as T
+T.realdocs.require()
 from PySide6.QtCore import Qt, QPoint, QPointF
 from PySide6.QtGui import QGuiApplication, QWheelEvent
 from PySide6.QtCore import QCoreApplication

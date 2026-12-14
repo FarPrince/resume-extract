@@ -8,8 +8,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harness as T
 
 CLI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "cli.py")
-RESUME = "/path/to/Applications/Resume.docx"
-REFS = "/path/to/Applications/References.docx"
+RESUME, REFS = T.realdocs.RESUME, T.realdocs.REFS
+T.realdocs.require()
 fails = []
 
 

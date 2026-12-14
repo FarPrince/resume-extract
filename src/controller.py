@@ -154,7 +154,7 @@ class Controller(QObject):
             new = S.load(self._data_path)
         except Exception:
             return
-        if not new or "groups" not in new:
+        if not S.is_valid_document(new):
             return
         self._saved_sig = sig
         if self._data_path not in self._watcher.files() and os.path.exists(self._data_path):

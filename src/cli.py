@@ -15,7 +15,6 @@ Options: --data PATH (default: ~/.local/share/resume-copier/data.json), --json
 import argparse
 import json
 import os
-import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -41,7 +40,8 @@ def load_data(path):
 
 def save_with_backup(path, data):
     if os.path.exists(path):
-        shutil.copy2(path, path + ".bak")
+        with open(path, "rb") as f:
+            S.write_private(path + ".bak", f.read())
     data["schemaVersion"] = SCHEMA_VERSION
     S.save(path, data)
 

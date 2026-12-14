@@ -1,6 +1,7 @@
 import sys, shutil, os, json
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import harness as T
+T.realdocs.require()
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
 K = Qt.Key; CT = Qt.KeyboardModifier.ControlModifier; SH = Qt.KeyboardModifier.ShiftModifier

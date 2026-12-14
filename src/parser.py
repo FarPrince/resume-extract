@@ -36,17 +36,24 @@ class Para:
         self.hyperlink_targets = hyperlink_targets
 
 
-def extract_hyperlinks(docx_path):
-    """Return dict {relationship_id: target} from document.xml.rels."""
+# Uncompressed limit per XML part, so a crafted or broken .docx cannot exhaust memory.
+MAX_PART_BYTES = 20 * 1024 * 1024
+
+
+def _read_part(z, name):
+    with z.open(name) as f:
+        data = f.read(MAX_PART_BYTES + 1)
+    if len(data) > MAX_PART_BYTES:
+        raise ValueError(f"{name} is larger than {MAX_PART_BYTES // (1024 * 1024)} MB uncompressed")
+    return data
+
+
+def extract_hyperlinks(z):
+    """Return dict {relationship_id: target} from an open .docx's document.xml.rels."""
     rels = {}
-    try:
-        with zipfile.ZipFile(docx_path) as z:
-            if "word/_rels/document.xml.rels" not in z.namelist():
-                return rels
-            data = z.read("word/_rels/document.xml.rels")
-    except (KeyError, zipfile.BadZipFile, FileNotFoundError):
+    if "word/_rels/document.xml.rels" not in z.namelist():
         return rels
-    root = ET.fromstring(data)
+    root = ET.fromstring(_read_part(z, "word/_rels/document.xml.rels"))
     for rel in root.findall(f"{{{REL_NS}}}Relationship"):
         rels[rel.get("Id")] = rel.get("Target")
     return rels
@@ -110,8 +117,8 @@ def get_text_and_columns(p_elem, rels):
 def extract_paragraphs(docx_path):
     """Return list of Para objects for word/document.xml body paragraphs."""
     with zipfile.ZipFile(docx_path) as z:
-        data = z.read("word/document.xml")
-    rels = extract_hyperlinks(docx_path)
+        data = _read_part(z, "word/document.xml")
+        rels = extract_hyperlinks(z)
     root = ET.fromstring(data)
     body = root.find(_w("body"))
     paras = []

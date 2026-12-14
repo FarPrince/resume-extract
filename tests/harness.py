@@ -8,7 +8,10 @@ import tempfile
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["QT_QUICK_BACKEND"] = "software"
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
+
+import realdocs  # noqa: E402  (sets the document env vars before the app is imported)
 
 import shiboken6
 from PySide6.QtCore import Qt

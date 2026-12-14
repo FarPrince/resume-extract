@@ -3,6 +3,7 @@ algorithm. Storage is a single JSON file, written atomically."""
 import copy
 import json
 import os
+import tempfile
 import time
 
 import parser as P
@@ -32,16 +33,59 @@ def new_document(resume_path, references_path):
 def load(path):
     if not os.path.exists(path):
         return None
+    _make_private(path, 0o600)   # files written by older releases were world-readable
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
+def _make_private(path, mode):
+    try:
+        if os.stat(path).st_mode & 0o777 != mode:
+            os.chmod(path, mode)
+    except OSError:
+        pass
+
+
+def write_private(path, payload):
+    """Atomically replace `path` with `payload` (bytes), readable by the owner only."""
+    folder = os.path.dirname(path) or "."
+    os.makedirs(folder, mode=0o700, exist_ok=True)
+    # Only tighten our own folder; --data may point into a directory we don't own.
+    if os.path.abspath(folder) == os.path.abspath(default_data_dir()):
+        _make_private(folder, 0o700)
+    fd, tmp_path = tempfile.mkstemp(prefix=".data-", suffix=".tmp", dir=folder)  # 0600
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(payload)
+        os.replace(tmp_path, path)
+    except BaseException:
+        os.unlink(tmp_path)
+        raise
+
+
 def save(path, data):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp_path = path + ".tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-    os.replace(tmp_path, path)
+    write_private(path, json.dumps(data, indent=2, ensure_ascii=False).encode("utf-8"))
+
+
+def is_valid_document(data):
+    """True if `data` has the shape the sheet needs to draw it."""
+    def items(obj, key, required):
+        value = obj.get(key)
+        if isinstance(value, list) and all(
+                isinstance(x, dict) and all(isinstance(x.get(k), str) for k in required) for x in value):
+            return value
+        return None
+
+    if not isinstance(data, dict):
+        return False
+    groups = items(data, "groups", ("id", "label"))
+    if groups is None:
+        return False
+    for g in groups:
+        entries = items(g, "entries", ("id", "label"))
+        if entries is None or any(items(e, "fields", ("id", "key", "label")) is None for e in entries):
+            return False
+    return True
 
 
 def seed_templates(data):
