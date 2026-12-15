@@ -1,21 +1,34 @@
-# Resume Copier
+<h1 align="center">Resume Copier</h1>
 
-A native desktop app (Qt Quick, Material 3 Expressive styling) that turns your
-resume and references sheet into a keyboard-driven spreadsheet. Move to a cell,
-press **Enter**, and its text is on the clipboard, ready to paste into a job
-application form. No web server, no browser.
+<p align="center">
+  <b>Turn your resume and references into a keyboard-driven grid of copyable cells.</b><br>
+  Move to a cell, press Enter, and its text is on the clipboard, ready to paste into a job application form.<br>
+  Native Qt Quick app, Material 3 Expressive, no web server or browser.
+</p>
+
+<!-- TODO screenshots: docs/images/sheet.png (the grid) and docs/images/search.png (a search). Use made-up data. -->
+
+## Features
+
+- **Keyboard first.** Search with the keyboard, Enter to jump into the grid, Enter again to copy. `phone`, Enter, Enter copies your phone number.
+- **Built from your documents.** It reads your resume and references `.docx` files into sections: Personal Info, Education, Experience, Skills, References and Application Questions.
+- **Editable.** Edit, add or delete cells, entries and sections. Everything is undoable, and re-extracting never overwrites your edits.
+- **Copy a cell or a whole row** (tab-separated).
+- **Follows your desktop:** colours come from your Plasma accent and update live, in light or dark.
+- **Update with Claude.** The bundled `update-resume` skill and CLI refresh the data from a new resume.
 
 ## Run
 
-```
+```bash
 ./run-dev.sh
 ```
 
-Needs `python3-pyside6` (and `qt6-qtdeclarative`), both already common on Fedora.
-Data lives in `~/.local/share/resume-copier/data.json`. The first launch parses
-the default resume and `References.docx`; change the paths in Settings (`Ctrl+,`).
+Needs `python3-pyside6` and `qt6-qtdeclarative`, both common on Fedora. Data lives in `~/.local/share/resume-copier/data.json`. The first launch parses your resume and references documents; change their paths in Settings (`Ctrl+,`).
 
-## The sheet
+To install it instead, build the RPM (see below) and `sudo dnf install ./dist/resume-copier-*.noarch.rpm`.
+
+<details>
+<summary><h2>The sheet</h2></summary>
 
 Each section is a block of cells in a grid that wraps to the window width (more columns
 when the window is wide, fewer when narrow), so it never scrolls sideways. Repeating
@@ -29,7 +42,10 @@ and the search bar's focus ring goes away). In the grid, **Enter copies** the ce
 returns to search, and typing any character starts a new search. Searching jumps to the
 first match, so `phone`, Enter, Enter copies your phone number.
 
-## Keyboard
+</details>
+
+<details>
+<summary><h2>Keyboard</h2></summary>
 
 | Keys | Action |
 |---|---|
@@ -62,7 +78,10 @@ wheel and touchpad speed come from System Settings (Mouse / Touchpad → Scrolli
 Cells you edited show a small corner flag. Re-extracting never overwrites your edits or
 resurrects things you deleted, and never touches the other source's section.
 
-## Updating from a new resume (with Claude)
+</details>
+
+<details>
+<summary><h2>Updating from a new resume (with Claude)</h2></summary>
 
 **In the app:** open Settings (`Ctrl+,`). If the same file was edited, press **Re-extract** (or F5).
 For a new file, or details that aren't in a .docx (a PDF, LinkedIn URL, salary...), press
@@ -91,7 +110,10 @@ python3 src/cli.py show                   # * marks fields you edited
 
 `update` keeps your manual edits and deletions and writes `data.json.bak` first.
 
-## Taskbar icon
+</details>
+
+<details>
+<summary><h2>Taskbar icon</h2></summary>
 
 On Wayland the taskbar icon comes from a `.desktop` entry, not the window. `./run-dev.sh`
 registers one for your user (`~/.local/share/applications` + icons) the first time; the RPM
@@ -103,6 +125,8 @@ uses, so Plasma recolors it with your accent color. Only the SVG is installed on
 sized PNG would win over it and freeze the color. Plasma caches icons by name for as long as
 it runs, so a redesigned icon needs a new name (or a re-login) to show up.
 
+</details>
+
 ## Build the RPM
 
 ```
@@ -113,7 +137,8 @@ sudo dnf install ./dist/resume-copier-*.noarch.rpm
 `build-rpm.sh` keeps all build output in `build/rpmbuild/` and works around
 rpmbuild breaking on paths with spaces.
 
-## Tests
+<details>
+<summary><h2>Tests</h2></summary>
 
 They run the real app on Qt's offscreen platform (nothing appears on screen)
 against a throwaway data file:
@@ -130,7 +155,10 @@ follows the desktop color scheme. The Material colors are generated from the des
 color (`src/palette.py`, M3 tonal-spot recipe) and update live when the accent changes, e.g.
 with Plasma's accent-from-wallpaper.
 
-## Layout
+</details>
+
+<details>
+<summary><h2>Layout</h2></summary>
 
 ```
 src/        main.py (app), controller.py (Qt glue + keys), sheet.py (rows + navigation),
@@ -139,3 +167,5 @@ packaging/  RPM spec, desktop entry, icons, launcher scripts
 .claude/    update-resume skill for Claude Code
 tests/      offscreen UI tests + headless data tests
 ```
+
+</details>
