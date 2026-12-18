@@ -169,3 +169,7 @@ tests/      offscreen UI tests + headless data tests
 ```
 
 </details>
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).

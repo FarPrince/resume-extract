@@ -2,7 +2,7 @@ Name:           resume-copier
 Version:        2.5.0
 Release:        1%{?dist}
 Summary:        Spreadsheet-style click-to-copy resume fields for job applications
-License:        Proprietary
+License:        GPL-3.0-or-later
 BuildArch:      noarch
 
 # Keep real file mtimes. Clamping them to SOURCE_DATE_EPOCH gave every release the same
