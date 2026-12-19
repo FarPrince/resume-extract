@@ -6,7 +6,13 @@
   Native Qt Quick app, Material 3 Expressive, no web server or browser.
 </p>
 
-<!-- TODO screenshots: docs/images/sheet.png (the grid) and docs/images/search.png (a search). Use made-up data. -->
+<p align="center">
+  <img src="docs/images/sheet.png" width="760" alt="The Resume Copier grid, with the Personal Info, Education and Professional Experiences sections laid out as cells of a sample resume">
+</p>
+
+<p align="center">
+  <img src="docs/images/search.png" width="760" alt="A search for phone, showing the matching cells in Personal Info and References">
+</p>
 
 ## Features
 
